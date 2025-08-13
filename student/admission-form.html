@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      padding: 0;
+      margin: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", sans-serif;
+      display: flex;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background 0.3s, color 0.3s;
+    }
+
+    :root {
+      --bg: #fff;
+      --text: #000;
+      --sidebar-bg: #333;
+      --sidebar-text: #fff;
+      --highlight: #ffc107;
+    }
+
+    body.dark {
+      --bg: #1f1f1f;
+      --text: #f1f1f1;
+      --sidebar-bg: #222;
+      --sidebar-text: #fff;
+      --highlight: #ff9800;
+    }
+
+    .sidebar {
+      width: 220px;
+      background-color: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      transition: width 0.3s;
+      overflow: hidden;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 1000;
+    }
+
+    .sidebar.collapsed {
+      width: 60px;
+    }
+
+    .sidebar .logo {
+      padding: 1rem;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sidebar .logo span {
+      margin-left: 10px;
+    }
+
+    .sidebar.collapsed .logo span {
+      display: none;
+    }
+
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .sidebar li {
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      transition: background 0.2s;
+      position: relative;
+    }
+
+    .sidebar li:hover {
+      background: #444;
+    }
+
+    .sidebar.collapsed li:hover::after {
+      content: attr(data-title);
+      position: absolute;
+      left: 60px;
+      background: #444;
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 4px;
+      white-space: nowrap;
+      z-index: 1000;
+    }
+
+    .sidebar li a {
+      color: inherit;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .sidebar li i {
+      font-size: 18px;
+      width: 30px;
+      text-align: center;
+    }
+
+    .sidebar li span {
+      margin-left: 10px;
+      white-space: nowrap;
+    }
+
+    .sidebar.collapsed li span {
+      display: none;
+    }
+
+    .main {
+      margin-left: 220px;
+      flex: 1;
+      padding: 1rem;
+      transition: margin-left 0.3s;
+    }
+
+    .sidebar.collapsed~.main {
+      margin-left: 60px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .topbar h2 {
+      display: flex;
+      align-items: center;
+    }
+
+    .toggle-btn {
+      display: none;
+      font-size: 24px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+
+    .dark-mode-btn {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      position: relative;
+    }
+
+    .notification-icon {
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .profile-toggle {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .profile-toggle img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+    }
+
+    .profile-toggle i {
+      margin-left: 5px;
+    }
+
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 40px;
+      right: 0;
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      border-radius: 5px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      z-index: 999;
+    }
+
+    .dropdown-menu a {
+      display: block;
+      padding: 10px 15px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .dropdown-menu a:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+/* form */
+.form-wrapper {
+  background-color: #fff;
+  padding: 2rem;
+  margin-left: 18rem;
+  border-radius: 10px;
+  max-width: 600px;
+  width: 100%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    label {
+      font-weight: bold;
+    }
+
+    input,
+    select {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 1rem;
+    }
+
+    input[type="file"] {
+      padding: 4px;
+    }
+
+    .form-actions {
+      text-align: center;
+    }
+
+    .form-actions button {
+      background-color: var(--highlight);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      font-size: 1rem;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .confirmation {
+      margin-top: 1rem;
+      text-align: center;
+      font-weight: bold;
+      color: green;
+    }
+
+    @media screen and (max-width: 768px) {
+      .toggle-btn {
+        display: inline-block;
+      }
+
+      .sidebar {
+        position: fixed;
+        height: 100vh;
+      }
+
+      .sidebar.collapsed {
+        left: -220px;
+      }
+
+      .main {
+        margin-left: 0;
+      }
+
+      .sidebar.collapsed~.main {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="sidebar collapsed" id="sidebar">
+    <div class="logo">
+      <li data-title="Dashboard" class="active"><a href="student.html"><i
+            class="fa fa-user-graduate"></i><span>Dashboard</span></a></li>
+    </div>
+    <ul>
+      <li data-title="Student Dashboard"><a href="student.html"><i class="fa fa-home"></i><span>Student
+            Dashboard</span></a></li>
+      <li data-title="Profile">
+        <a href="profile.html"><i class="fa fa-user"></i><span>Profile</span></a>
+      </li>
+      <li data-title="Admission">
+        <a href="admission-form.html"><i class="fa fa-university"></i><span>Admission</span></a>
+      </li>
+      <li data-title="Documents">
+        <a href="documents.html"><i class="fa fa-file-alt"></i><span>Documents</span></a>
+      </li>
+      <li data-title="Academic Info">
+        <a href="academic-info.html"><i class="fa fa-graduation-cap"></i><span>Academic Info</span></a>
+      </li>
+      <li data-title="leave">
+        <a href="leave-applications.html"><i class="fa fa-calendar-minus"></i><span>Leave-Applications</span></a>
+      </li>
+      <li data-title="notice">
+        <a href="notice-student.html"><i class="fa fa-bell"></i><span>Notice</span></a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <h2>
+        <button class="toggle-btn" id="toggleBtn">
+          <i class="fa fa-bars"></i>
+        </button>
+        Welcome, Student
+      </h2>
+      <div class="topbar-right">
+        <button class="dark-mode-btn" id="modeToggle">
+          <i class="fa fa-moon"></i>
+        </button>
+        <i class="fa fa-bell notification-icon"></i>
+        <div class="profile-toggle" id="profileToggle">
+          <img src="https://i.pravatar.cc/32?img=3" alt="Profile" />
+          <i class="fa fa-caret-down"></i>
+        </div>
+        <div id="dropdownMenu" class="dropdown-menu">
+          <a href="#changePassword">Change Password</a>
+          <a href="../login.html">Logout</a>
+        </div>
+      </div>
+    </div>
+    <!-- form -->
+ <div class="form-wrapper">
+    <h2><i class="fa fa-university"></i> Admission Form</h2>
+    <form id="admissionForm">
+      <div>
+        <label for="studentName">Student Name</label>
+        <input type="text" id="studentName" required />
+      </div>
+
+      <div>
+        <label for="enrollmentNo">Enrollment Number</label>
+        <input type="text" id="enrollmentNo" required />
+      </div>
+
+      <div>
+        <label for="department">Department</label>
+        <select id="department" required>
+          <option value="">Select</option>
+          <option value="Computer Science">Computer Science</option>
+          <option value="Commerce">Commerce</option>
+          <option value="Arts">Arts</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="course">Course</label>
+        <select id="course" required>
+          <option value="">Select</option>
+          <option value="B.Sc">B.Sc</option>
+          <option value="B.Com">B.Com</option>
+          <option value="BA">BA</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="academicYear">Academic Year</label>
+        <input type="text" id="academicYear" placeholder="e.g. 2025-2026" required />
+      </div>
+
+      <div>
+        <label for="category">Category</label>
+        <select id="category" required>
+          <option value="">Select</option>
+          <option value="General">General</option>
+          <option value="OBC">OBC</option>
+          <option value="SC">SC</option>
+          <option value="ST">ST</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="documents">Upload Documents</label>
+        <input type="file" id="documents" multiple required />
+      </div>
+
+      <div>
+        <input type="checkbox" id="declaration" required />
+        <label for="declaration">I hereby declare that all the information is correct.</label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit">Save</button>
+        <button type="submit">Submit Admission</button>
+      </div>
+
+      <div class="confirmation" id="confirmationMsg"></div>
+    </form>
+  </div>
+  </div>
+
+  <script>
+    const sidebar = document.getElementById("sidebar");
+    const modeToggle = document.getElementById("modeToggle");
+    const toggleBtn = document.getElementById("toggleBtn");
+
+    // Only for mobile
+    toggleBtn.addEventListener("click", () => {
+      sidebar.classList.toggle("collapsed");
+    });
+
+    // Toggle dark mode
+    modeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+    });
+
+    // Sidebar collapse on tab click (desktop + mobile)
+    document.querySelectorAll(".sidebar li a").forEach((link) => {
+      link.addEventListener("click", () => {
+        // Collapse sidebar after click
+        sidebar.classList.add("collapsed");
+      });
+    });
+
+    // Optional: Expand on hover (desktop)
+    sidebar.addEventListener("mouseenter", () => {
+      if (window.innerWidth > 768) sidebar.classList.remove("collapsed");
+    });
+    sidebar.addEventListener("mouseleave", () => {
+      if (window.innerWidth > 768) sidebar.classList.add("collapsed");
+    });
+
+    const profileToggle = document.getElementById("profileToggle");
+    const dropdownMenu = document.getElementById("dropdownMenu");
+
+    profileToggle.addEventListener("click", () => {
+      dropdownMenu.style.display =
+        dropdownMenu.style.display === "block" ? "none" : "block";
+    });
+
+    window.addEventListener("click", (e) => {
+      if (!profileToggle.contains(e.target)) {
+        dropdownMenu.style.display = "none";
+      }
+    });
+  </script>
+</body>
+
+</html>
+
+

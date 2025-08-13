@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exam Management - College ERP</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-color: #f4f4f4;
+      --text-color: #333;
+      --card-bg: #fff;
+    }
+
+    [data-theme="dark"] {
+      --bg-color: #1e1e1e;
+      --text-color: #f0f0f0;
+      --card-bg: #2e2e2e;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg-color);
+      color: var(--text-color);
+      padding: 1rem;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .dark-toggle {
+      cursor: pointer;
+      font-size: 1.2rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card-bg);
+    }
+
+    th, td {
+      padding: 10px;
+      border: 1px solid #ccc;
+      text-align: left;
+    }
+
+    th {
+      background: #ddd;
+    }
+
+    input, select {
+      padding: 6px;
+      margin: 5px;
+    }
+
+    .btn {
+      padding: 6px 12px;
+      margin: 5px;
+      background: #28a745;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: #218838;
+    }
+
+    .actions i {
+      cursor: pointer;
+      margin: 0 5px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="top-bar">
+    <h1>Exam Management</h1>
+    <div>
+      <i class="fa fa-moon dark-toggle" id="themeToggle"></i>
+      <button class="btn" onclick="exportTable('excel')"><i class="fa fa-file-excel"></i> Excel</button>
+      <button class="btn" onclick="exportTable('pdf')"><i class="fa fa-file-pdf"></i> PDF</button>
+    </div>
+  </div>
+
+  <form onsubmit="addExam(); return false;">
+    <input type="text" id="examName" placeholder="Exam Name" required />
+    <input type="date" id="examDate" required />
+    <input type="time" id="examTime" required />
+    <input type="text" id="subject" placeholder="Subject" required />
+    <input type="text" id="course" placeholder="Course" required />
+    <button type="submit" class="btn">Add Exam</button>
+  </form>
+
+  <table id="examTable">
+    <thead>
+      <tr>
+        <th>Exam Name</th>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Subject</th>
+        <th>Course</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.onclick = () => {
+      document.body.dataset.theme = document.body.dataset.theme === 'dark' ? '' : 'dark';
+    };
+
+    function addExam() {
+      const table = document.querySelector("#examTable tbody");
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${examName.value}</td>
+        <td>${examDate.value}</td>
+        <td>${examTime.value}</td>
+        <td>${subject.value}</td>
+        <td>${course.value}</td>
+        <td class="actions">
+          <i class="fa fa-edit" onclick="editRow(this)"></i>
+          <i class="fa fa-trash" onclick="deleteRow(this)"></i>
+        </td>
+      `;
+      table.appendChild(row);
+      document.querySelector("form").reset();
+    }
+
+    function deleteRow(icon) {
+      icon.closest("tr").remove();
+    }
+
+    function editRow(icon) {
+      const row = icon.closest("tr").children;
+      examName.value = row[0].textContent;
+      examDate.value = row[1].textContent;
+      examTime.value = row[2].textContent;
+      subject.value = row[3].textContent;
+      course.value = row[4].textContent;
+      row[5].parentElement.remove();
+    }
+
+    function exportTable(type) {
+      alert("Export to " + type.toUpperCase() + " feature can be implemented with jsPDF / SheetJS library.");
+    }
+  </script>
+</body>
+
+</html>

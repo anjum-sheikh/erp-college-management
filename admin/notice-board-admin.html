@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notice Board - Admin</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #fff;
+      --text: #222;
+      --accent: #007bff;
+      --card: #f9f9f9;
+    }
+
+    body.dark {
+      --bg: #1e1e1e;
+      --text: #f5f5f5;
+      --accent: #1e90ff;
+      --card: #2c2c2c;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: all 0.3s ease;
+    }
+
+    header {
+      padding: 1rem;
+      background: var(--accent);
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toggle-dark {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    main {
+      padding: 1.5rem;
+    }
+
+    .notice-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 600px;
+      background: var(--card);
+      padding: 1rem;
+      border-radius: 8px;
+    }
+
+    input, textarea, select, button {
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      margin-top: 2rem;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 10px;
+      border: 1px solid #ddd;
+      text-align: left;
+    }
+
+    .actions i {
+      cursor: pointer;
+      margin-right: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h2>Notice Board - Admin</h2>
+    <button class="toggle-dark" onclick="toggleDarkMode()"><i class="fas fa-moon"></i></button>
+  </header>
+
+  <main>
+    <form class="notice-form" id="noticeForm">
+      <input type="text" placeholder="Title" id="title" required>
+      <textarea placeholder="Message" id="message" rows="4" required></textarea>
+      <select id="audience">
+        <option value="All">All</option>
+        <option value="Faculty">Faculty</option>
+        <option value="Student">Student</option>
+      </select>
+      <button type="submit">Add Notice</button>
+    </form>
+
+    <table id="noticeTable">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Message</th>
+          <th>Audience</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Dynamic Rows -->
+      </tbody>
+    </table>
+  </main>
+
+  <script>
+    const form = document.getElementById('noticeForm');
+    const table = document.getElementById('noticeTable').querySelector('tbody');
+
+    let notices = [];
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const title = document.getElementById('title').value;
+      const message = document.getElementById('message').value;
+      const audience = document.getElementById('audience').value;
+      notices.push({ title, message, audience });
+      renderNotices();
+      form.reset();
+    });
+
+    function renderNotices() {
+      table.innerHTML = '';
+      notices.forEach((notice, index) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${notice.title}</td>
+          <td>${notice.message}</td>
+          <td>${notice.audience}</td>
+          <td class="actions">
+            <i class="fas fa-edit" onclick="editNotice(${index})"></i>
+            <i class="fas fa-trash" onclick="deleteNotice(${index})"></i>
+          </td>`;
+        table.appendChild(row);
+      });
+    }
+
+    function editNotice(index) {
+      const notice = notices[index];
+      document.getElementById('title').value = notice.title;
+      document.getElementById('message').value = notice.message;
+      document.getElementById('audience').value = notice.audience;
+      notices.splice(index, 1);
+    }
+
+    function deleteNotice(index) {
+      if (confirm("Are you sure you want to delete this notice?")) {
+        notices.splice(index, 1);
+        renderNotices();
+      }
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark');
+    }
+  </script>
+</body>
+
+</html>

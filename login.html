@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: url(./img/login-bg.webp);
+      background-repeat: no-repeat;
+      background-size: cover;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .login-box {
+      background: #b2ceee;
+      opacity: 0.9;
+      padding: 40px;
+      border-radius: 50px;
+      width: 100%;
+      max-width: 290px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+
+    }
+  .login-box img {
+  display: block;
+  margin: 0 auto;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  padding: 0;
+  margin-bottom: 10px;
+}
+
+    .login-box h2 {
+      text-align: center;
+      color: #2c3e50;
+    }
+
+    .login-box input
+     {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #000652;
+      border-radius: 50px;
+    }
+
+    .login-box select{
+      width: 109%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #000652;
+      border-radius: 50px;
+    }
+
+    .login-box button {
+      width: 100%;
+      padding: 12px;
+      background-color: #000652;
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .login-box button:hover {
+      background-color: #21618c;
+    }
+
+    .error {
+      color: red;
+      text-align: center;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-box">
+  <img src="./img/logo.webp" alt="logo">
+    <h2>Login</h2>
+    <form id="loginForm">
+      <input type="text" id="username" placeholder="Username" required />
+      <input type="password" id="password" placeholder="Password" required />
+      <select id="role" required>
+        <option value="">Select Role</option>
+        <option value="admin">Admin</option>
+        <option value="faculty">Faculty</option>
+        <option value="student">Student</option>
+      </select>
+      <button type="submit">Login</button>
+      <p class="error" id="errorMsg"></p>
+    </form>
+  </div>
+
+  <script>
+    const credentials = {
+      admin: { username: "admin", password: "admin" },
+      faculty: { username: "faculty", password: "faculty" },
+      student: { username: "student", password: "student" }
+    };
+
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const user = document.getElementById("username").value.trim();
+      const pass = document.getElementById("password").value.trim();
+      const role = document.getElementById("role").value;
+
+      if (credentials[role] && user === credentials[role].username && pass === credentials[role].password) {
+        window.location.href = `${role}/${role}.html`;
+      } else {
+        document.getElementById("errorMsg").textContent = "Invalid username, password, or role.";
+      }
+    });
+  </script>
+
+</body>
+
+</html>

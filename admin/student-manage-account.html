@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Management - Admin Panel</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    :root {
+      --bg: #fff;
+      --text: #000;
+      --sidebar: #3f51b5;
+      --header: #3f51b5;
+    }
+    .dark-mode {
+      --bg: #1e1e1e;
+      --text: #f0f0f0;
+      --sidebar: #2c3e50;
+      --header: #2c3e50;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      transition: all 0.3s;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      background-color: var(--sidebar);
+      color: white;
+      height: 100vh;
+      transition: width 0.3s;
+      overflow: hidden;
+      position: fixed;
+    }
+    .sidebar.collapsed {
+      width: 60px;
+    }
+    .sidebar h2 {
+      padding: 20px;
+      font-size: 20px;
+      margin: 0;
+      background-color: var(--header);
+    }
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .sidebar ul li {
+      padding: 15px 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+    .sidebar ul li:hover {
+      background-color: #2a3f92;
+    }
+    .sidebar i {
+      margin-right: 10px;
+    }
+    .sidebar.collapsed ul li span {
+      display: none;
+    }
+
+    /* Main */
+    .main {
+      margin-left: 220px;
+      flex: 1;
+      transition: margin-left 0.3s;
+    }
+    .collapsed + .main {
+      margin-left: 60px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      background-color: var(--header);
+      color: white;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .table-container {
+      padding: 20px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border: 1px solid #ccc;
+    }
+
+    .actions button {
+      margin: 0 5px;
+      padding: 5px 10px;
+    }
+
+    .form-popup {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: var(--bg);
+      padding: 20px;
+      border: 1px solid #ccc;
+      z-index: 1000;
+      width: 320px;
+      color: var(--text);
+    }
+
+    .form-popup input, .form-popup select {
+      width: 100%;
+      margin: 10px 0;
+      padding: 8px;
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid #aaa;
+    }
+
+    .form-popup img {
+      width: 40px;
+      border-radius: 50%;
+      margin-bottom: 10px;
+    }
+
+    .search-bar {
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .search-bar input {
+      padding: 8px;
+      width: 200px;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    @media(max-width: 768px) {
+      .sidebar {
+        position: absolute;
+        z-index: 999;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <h2><i class="fa fa-user-graduate"></i> <span>Students</span></h2>
+    <ul>
+      <li><i class="fa fa-users"></i> <span>Manage</span></li>
+      <li><i class="fa fa-book"></i> <span>Courses</span></li>
+      <li><i class="fa fa-chart-bar"></i> <span>Reports</span></li>
+      <li><i class="fa fa-arrow-left"></i> <span><a href="admin.html" style="color:white;text-decoration:none;">Back</a></span></li>
+    </ul>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <header>
+      <div class="controls">
+        <button onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
+        <h3>Student Management</h3>
+      </div>
+      <div class="controls">
+        <button onclick="toggleDarkMode()"><i class="fa fa-moon"></i></button>
+        <button onclick="exportToExcel()">Excel</button>
+        <button onclick="exportToPDF()">PDF</button>
+      </div>
+    </header>
+
+    <div class="table-container">
+      <div class="search-bar">
+        <button onclick="openForm()">+ Add Student</button>
+        <input type="text" id="search" placeholder="Search by name..." onkeyup="filterStudents()"/>
+      </div>
+      <table id="studentTable">
+        <thead>
+          <tr>
+            <th>Photo</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Course</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="studentBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Form Popup -->
+  <div class="form-popup" id="studentForm">
+    <h3 id="formTitle">Add Student</h3>
+    <input type="hidden" id="studentIndex" />
+    <input type="text" id="name" placeholder="Name" />
+    <input type="email" id="email" placeholder="Email" />
+    <input type="text" id="phone" placeholder="Phone" />
+    <input type="file" id="photo" accept="image/*" />
+    <select id="course">
+      <option value="">Select Course</option>
+      <option>B.Sc Physics</option>
+      <option>B.A English</option>
+      <option>B.Com</option>
+      <option>B.Tech CSE</option>
+      <option>BCA</option>
+    </select>
+    <button onclick="saveStudent()">Save</button>
+    <button onclick="closeForm()">Cancel</button>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+  <script>
+    let students = JSON.parse(localStorage.getItem("students") || "[]");
+
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("collapsed");
+      document.querySelector(".main").classList.toggle("collapsed");
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark-mode");
+      localStorage.setItem("theme", document.body.classList.contains("dark-mode") ? "dark" : "light");
+    }
+
+    window.onload = () => {
+      if (localStorage.getItem("theme") === "dark") {
+        document.body.classList.add("dark-mode");
+      }
+      renderTable();
+    }
+
+    function openForm(index = null) {
+      document.getElementById("studentForm").style.display = "block";
+      if (index !== null) {
+        const s = students[index];
+        document.getElementById("studentIndex").value = index;
+        document.getElementById("formTitle").innerText = "Edit Student";
+        document.getElementById("name").value = s.name;
+        document.getElementById("email").value = s.email;
+        document.getElementById("phone").value = s.phone;
+        document.getElementById("course").value = s.course;
+      } else {
+        document.getElementById("formTitle").innerText = "Add Student";
+        document.getElementById("studentForm").reset();
+        document.getElementById("studentIndex").value = "";
+      }
+    }
+
+    function closeForm() {
+      document.getElementById("studentForm").style.display = "none";
+    }
+
+    function saveStudent() {
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      const phone = document.getElementById("phone").value;
+      const course = document.getElementById("course").value;
+      const photoInput = document.getElementById("photo");
+      const index = document.getElementById("studentIndex").value;
+      const photo = photoInput.files[0] ? URL.createObjectURL(photoInput.files[0]) : "https://i.pravatar.cc/40";
+
+      const student = { name, email, phone, course, photo };
+
+      if (index === "") {
+        students.push(student);
+      } else {
+        students[index] = { ...students[index], ...student };
+      }
+
+      localStorage.setItem("students", JSON.stringify(students));
+      renderTable();
+      closeForm();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("studentBody");
+      tbody.innerHTML = "";
+      students.forEach((s, i) => {
+        tbody.innerHTML += `
+          <tr>
+            <td><img src="${s.photo}" width="40" style="border-radius:50%"/></td>
+            <td>${s.name}</td>
+            <td>${s.email}</td>
+            <td>${s.phone}</td>
+            <td>${s.course}</td>
+            <td class="actions">
+              <button onclick="openForm(${i})">Edit</button>
+              <button onclick="deleteStudent(${i})">Delete</button>
+            </td>
+          </tr>`;
+      });
+    }
+
+    function deleteStudent(index) {
+      if (confirm("Are you sure?")) {
+        students.splice(index, 1);
+        localStorage.setItem("students", JSON.stringify(students));
+        renderTable();
+      }
+    }
+
+    function exportToExcel() {
+      const table = document.getElementById("studentTable");
+      const wb = XLSX.utils.table_to_book(table);
+      XLSX.writeFile(wb, "Students.xlsx");
+    }
+
+    async function exportToPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.text("Student List", 20, 20);
+      doc.autoTable({ html: '#studentTable' });
+      doc.save("Students.pdf");
+    }
+
+    function filterStudents() {
+      const value = document.getElementById("search").value.toLowerCase();
+      const rows = document.querySelectorAll("#studentTable tbody tr");
+      rows.forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(value) ? "" : "none";
+      });
+    }
+  </script>
+</body>
+</html>

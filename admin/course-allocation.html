@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Course Allocation</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg: #fff;
+      --text: #000;
+      --card: #f9f9f9;
+    }
+    [data-theme="dark"] {
+      --bg: #1e1e1e;
+      --text: #f1f1f1;
+      --card: #2e2e2e;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card {
+      background: var(--card);
+      padding: 15px;
+      margin: 20px 0;
+      border-radius: 8px;
+    }
+    input, select, button {
+      padding: 8px;
+      margin: 5px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: left;
+    }
+    .actions button {
+      margin-right: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h2>📚 Course Allocation</h2>
+  <button onclick="toggleTheme()"><i class="fa fa-moon"></i></button>
+</header>
+
+<div class="card" id="assignCard">
+  <h3>Assign Subjects</h3>
+  <label>Faculty Name:</label>
+  <input type="text" id="faculty" placeholder="e.g. Dr. Kavita Sharma" />
+  <label>Department:</label>
+  <input type="text" id="department" placeholder="e.g. Computer Science" />
+  <label>Course:</label>
+  <input type="text" id="course" placeholder="e.g. BSc" />
+  <label>Subjects:</label>
+  <select id="subjects" multiple>
+    <option>Math</option>
+    <option>Physics</option>
+    <option>Biology</option>
+    <option>Chemistry</option>
+    <option>English</option>
+  </select><br>
+  <button onclick="assignCourse()">Assign</button>
+</div>
+
+<input type="text" id="search" onkeyup="filterTable()" placeholder="Search by name or subject..." />
+<button onclick="exportToExcel()">Export Excel</button>
+<button onclick="exportToPDF()">Export PDF</button>
+
+<table id="allocationTable">
+  <thead>
+    <tr>
+      <th>Faculty</th>
+      <th>Department</th>
+      <th>Course</th>
+      <th>Subjects</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+  let allocations = JSON.parse(localStorage.getItem("allocations") || "[]");
+  const userRole = localStorage.getItem("role") || "admin";
+  const userName = localStorage.getItem("name") || "";
+
+  function assignCourse() {
+    const faculty = document.getElementById("faculty").value.trim();
+    const dept = document.getElementById("department").value.trim();
+    const course = document.getElementById("course").value.trim();
+    const subjects = Array.from(document.getElementById("subjects").selectedOptions).map(opt => opt.value);
+    if (!faculty || !dept || !course || subjects.length === 0) {
+      alert("Please fill all fields.");
+      return;
+    }
+    allocations.push({ faculty, dept, course, subjects });
+    localStorage.setItem("allocations", JSON.stringify(allocations));
+    renderTable();
+    clearForm();
+  }
+
+  function clearForm() {
+    document.getElementById("faculty").value = "";
+    document.getElementById("department").value = "";
+    document.getElementById("course").value = "";
+    Array.from(document.getElementById("subjects").options).forEach(opt => opt.selected = false);
+  }
+
+  function renderTable() {
+    const tbody = document.querySelector("#allocationTable tbody");
+    tbody.innerHTML = "";
+    const filtered = userRole === "faculty" ? allocations.filter(a => a.faculty === userName) : allocations;
+    filtered.forEach((a, i) => {
+      tbody.innerHTML += `
+        <tr>
+          <td>${a.faculty}</td>
+          <td>${a.dept}</td>
+          <td>${a.course}</td>
+          <td>${a.subjects.join(", ")}</td>
+          <td class="actions">
+            ${userRole === "admin" ? `
+              <button onclick="editAllocation(${i})">✏️</button>
+              <button onclick="deleteAllocation(${i})">🗑️</button>
+            ` : ""}
+          </td>
+        </tr>`;
+    });
+  }
+
+  function deleteAllocation(i) {
+    if (confirm("Delete this allocation?")) {
+      allocations.splice(i, 1);
+      localStorage.setItem("allocations", JSON.stringify(allocations));
+      renderTable();
+    }
+  }
+
+  function editAllocation(i) {
+    const a = allocations[i];
+    document.getElementById("faculty").value = a.faculty;
+    document.getElementById("department").value = a.dept;
+    document.getElementById("course").value = a.course;
+    Array.from(document.getElementById("subjects").options).forEach(opt => {
+      opt.selected = a.subjects.includes(opt.value);
+    });
+    deleteAllocation(i); // remove old before re-add
+  }
+
+  function filterTable() {
+    const q = document.getElementById("search").value.toLowerCase();
+    document.querySelectorAll("#allocationTable tbody tr").forEach(row => {
+      row.style.display = row.innerText.toLowerCase().includes(q) ? "" : "none";
+    });
+  }
+
+  function toggleTheme() {
+    const theme = document.body.getAttribute("data-theme");
+    document.body.setAttribute("data-theme", theme === "dark" ? "light" : "dark");
+  }
+
+  function exportToExcel() {
+    const data = userRole === "faculty" ? allocations.filter(a => a.faculty === userName) : allocations;
+    const sheet = data.map(a => ({
+      Faculty: a.faculty,
+      Department: a.dept,
+      Course: a.course,
+      Subjects: a.subjects.join(", ")
+    }));
+    const ws = XLSX.utils.json_to_sheet(sheet);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Allocations");
+    XLSX.writeFile(wb, "course_allocations.xlsx");
+  }
+
+  async function exportToPDF() {
+    const table = document.getElementById("allocationTable");
+    const canvas = await html2canvas(table);
+    const img = canvas.toDataURL("image/png");
+    const pdf = new jspdf.jsPDF();
+    pdf.addImage(img, "PNG", 10, 10, 190, 0);
+    pdf.save("course_allocations.pdf");
+  }
+
+  window.onload = () => {
+    if (userRole !== "admin") {
+      document.getElementById("assignCard").style.display = "none";
+    }
+    renderTable();
+  };
+</script>
+
+</body>
+</html>
